@@ -14,7 +14,10 @@ func BuildURL(action string, params url.Values) string {
 		Path:   "/" + action,
 	}
 	if params != nil && len(params) > 0 {
-		u.RawQuery = params.Encode()
+		// Bear's x-callback-url parser treats '+' as literal characters,
+		// not as spaces. Use percent-encoding (%20) instead of the
+		// application/x-www-form-urlencoded '+' that Values.Encode() produces.
+		u.RawQuery = strings.ReplaceAll(params.Encode(), "+", "%20")
 	}
 	return u.String()
 }
